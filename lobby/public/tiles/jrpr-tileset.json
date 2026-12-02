@@ -1,0 +1,15 @@
+{
+  "columns": 8,
+  "image": "jrpr-tiles.png",
+  "imageheight": 64,
+  "imagewidth": 256,
+  "margin": 0,
+  "name": "jrpr",
+  "spacing": 0,
+  "tilecount": 16,
+  "tileheight": 32,
+  "tilewidth": 32,
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.10.2"
+}
