@@ -60,7 +60,8 @@ export function mountHud() {
       const trading = roomId === 'trading';
       room.textContent = trading ? 'Trading Room' : 'Lobby';
       banner.hidden = !trading;
-      play?.setAttribute('aria-label', trading ? 'Trading Room de ejemplo' : 'Lobby de JRPR');
+      banner.textContent = 'Datos con 10 min de retraso. Las pantallas del mapa son ejemplo, no señales.';
+      play?.setAttribute('aria-label', trading ? 'Trading Room' : 'Lobby de JRPR');
       if (!flashText) hintText = movementHint();
       renderHint();
     },

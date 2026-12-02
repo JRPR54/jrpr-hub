@@ -1,4 +1,5 @@
 import { EMOJIS } from './config.js';
+import { sanitizeLoadout } from './hub/catalog.js';
 
 const PROFILE_KEY = 'jrpr.lobby.profile.v1';
 const DEMO_ID_KEY = 'jrpr.lobby.demo-id';
@@ -17,12 +18,12 @@ export function loadProfile() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     const nickname = cleanNickname(data?.nickname);
-    const emoji = data?.emoji;
-    if (!nickname || !EMOJIS.includes(emoji)) return null;
+    if (!nickname) return null;
     return {
       id: typeof data.id === 'string' ? data.id : '',
       nickname,
-      emoji,
+      emoji: EMOJIS.includes(data?.emoji) ? data.emoji : '🎯',
+      loadout: sanitizeLoadout(data?.loadout),
       mode: data.mode === 'supabase' ? 'supabase' : 'demo',
       email: typeof data.email === 'string' ? data.email : '',
     };

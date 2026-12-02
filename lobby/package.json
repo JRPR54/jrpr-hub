@@ -6,6 +6,7 @@
   "scripts": {
     "assets": "node scripts/generate-assets.mjs",
     "dev": "vite",
+    "check": "node scripts/check-phase1.mjs",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },

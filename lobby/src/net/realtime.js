@@ -1,15 +1,15 @@
 import { getSupabase } from '../config.js';
 
 const LOBBY_BOTS = [
-  { id: 'demo-eva', name: 'Eva Ejemplo', emoji: '🦈', tx: 15, ty: 8 },
-  { id: 'demo-ian', name: 'Ian Ejemplo', emoji: '🐂', tx: 10, ty: 8 },
-  { id: 'demo-luz', name: 'Luz Ejemplo', emoji: '🔥', tx: 15, ty: 14 },
-  { id: 'demo-omar', name: 'Omar Ejemplo', emoji: '👑', tx: 20, ty: 10 },
+  { id: 'demo-eva', name: 'Eva Ejemplo', emoji: '🦈', tx: 15, ty: 8, loadout: { v: 1, body: 'red', pattern: 'rayas', top: 'hoodie', bottom: 'joggers', hat: 'cap', badge: 'none' } },
+  { id: 'demo-ian', name: 'Ian Ejemplo', emoji: '🐂', tx: 10, ty: 8, loadout: { v: 1, body: 'gold', pattern: 'none', top: 'tee', bottom: 'jeans', hat: 'visor', badge: 'none' } },
+  { id: 'demo-luz', name: 'Luz Ejemplo', emoji: '🔥', tx: 15, ty: 14, loadout: { v: 1, body: 'navy', pattern: 'vela', top: 'hoodie', bottom: 'jeans', hat: 'phones', badge: 'none' } },
+  { id: 'demo-omar', name: 'Omar Ejemplo', emoji: '👑', tx: 20, ty: 10, loadout: { v: 1, body: 'steel', pattern: 'cuadros', top: 'formal', bottom: 'jeans', hat: 'pr', badge: 'none' } },
 ];
 
 const TRADING_BOTS = [
-  { id: 'demo-noa', name: 'Noa Ejemplo', emoji: '💎', tx: 15, ty: 9 },
-  { id: 'demo-teo', name: 'Teo Ejemplo', emoji: '🚀', tx: 10, ty: 10 },
+  { id: 'demo-noa', name: 'Noa Ejemplo', emoji: '💎', tx: 15, ty: 9, loadout: { v: 1, body: 'white', pattern: 'none', top: 'bomber', bottom: 'joggers', hat: 'cap', badge: 'none' } },
+  { id: 'demo-teo', name: 'Teo Ejemplo', emoji: '🚀', tx: 10, ty: 10, loadout: { v: 1, body: 'ink', pattern: 'camo', top: 'tee', bottom: 'joggers', hat: 'none', badge: 'none' } },
 ];
 
 function bfs(map, sx, sy, tx, ty) {
@@ -49,6 +49,7 @@ class Bot {
     this.id = spec.id;
     this.name = spec.name;
     this.emoji = spec.emoji;
+    this.loadout = spec.loadout;
     this.status = 'en_linea';
     this.tx = spec.tx;
     this.ty = spec.ty;
@@ -98,9 +99,54 @@ class DemoRealtime {
     this.frame = 0;
     this.bots = [];
     this.handlers = null;
+    this.loadout = profile.loadout;
+    this.emote = '';
+    this.emoteUntil = 0;
+    this.peers = new Map();
+    this.roomId = 'lobby';
+    this.lastCast = 0;
+    this.channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('jrpr-lobby-demo');
+    this.onPeerMessage = (event) => this.onPeer(event.data);
+    this.channel?.addEventListener('message', this.onPeerMessage);
+  }
+
+  onPeer(data) {
+    if (!data || data.id === this.profile.id || data.room !== this.roomId) return;
+    this.peers.set(data.id, { ...data, seen: performance.now() });
+    this.handlers?.onPresence?.(this.people());
+    this.handlers?.onMove?.(data);
+  }
+
+  setLoadout(loadout) {
+    this.loadout = loadout;
+    this.cast();
+  }
+
+  setEmote(id) {
+    this.emote = id || '';
+    this.emoteUntil = performance.now() + 4600;
+    this.cast();
+  }
+
+  activeEmote() {
+    return performance.now() < this.emoteUntil ? this.emote : '';
+  }
+
+  cast() {
+    this.channel?.postMessage({
+      id: this.profile.id,
+      name: this.profile.nickname,
+      emoji: this.profile.emoji,
+      room: this.roomId,
+      x: this.x,
+      y: this.y,
+      loadout: this.loadout,
+      emote: this.activeEmote(),
+    });
   }
 
   enter(roomId, map, handlers) {
+    this.roomId = roomId;
     this.handlers = handlers;
     const specs = roomId === 'trading' ? TRADING_BOTS : LOBBY_BOTS;
     this.bots = specs
@@ -117,7 +163,15 @@ class DemoRealtime {
       for (const bot of this.bots) bot.update(dt);
       if (acc >= 0.05) {
         acc = 0;
-        for (const bot of this.bots) handlers.onMove?.({ id: bot.id, x: bot.x, y: bot.y });
+        const now = performance.now();
+        for (const [id, peer] of this.peers) {
+          if (now - peer.seen > 5000) this.peers.delete(id);
+        }
+        for (const bot of this.bots) handlers.onMove?.({ id: bot.id, x: bot.x, y: bot.y, loadout: bot.loadout });
+        if (now - this.lastCast > 120) {
+          this.lastCast = now;
+          this.cast();
+        }
       }
       this.frame = requestAnimationFrame(tick);
     };
@@ -131,6 +185,7 @@ class DemoRealtime {
         id: this.profile.id,
         name: this.profile.nickname,
         emoji: this.profile.emoji,
+        loadout: this.loadout,
         status: 'en_linea',
         x: this.x,
         y: this.y,
@@ -139,9 +194,19 @@ class DemoRealtime {
         id: bot.id,
         name: bot.name,
         emoji: bot.emoji,
+        loadout: bot.loadout,
         status: bot.status,
         x: bot.x,
         y: bot.y,
+      })),
+      ...[...this.peers.values()].map((peer) => ({
+        id: peer.id,
+        name: peer.name || 'Invitado',
+        emoji: peer.emoji || '🎯',
+        loadout: peer.loadout,
+        status: 'en_linea',
+        x: peer.x,
+        y: peer.y,
       })),
     ];
   }
@@ -159,6 +224,9 @@ class DemoRealtime {
 
   close() {
     this.leave();
+    this.channel?.removeEventListener('message', this.onPeerMessage);
+    this.channel?.close();
+    this.channel = null;
   }
 }
 
@@ -174,6 +242,26 @@ class LiveRealtime {
     this.lastSent = 0;
     this.lastTrack = 0;
     this.ready = false;
+    this.loadout = profile.loadout;
+    this.emote = '';
+    this.emoteUntil = 0;
+  }
+
+  setLoadout(loadout) {
+    this.loadout = loadout;
+    if (this.fallback) return this.fallback.setLoadout(loadout);
+    if (this.ready) this.channel.track(this.payload());
+  }
+
+  setEmote(id) {
+    this.emote = id || '';
+    this.emoteUntil = Date.now() + 4600;
+    if (this.fallback) return this.fallback.setEmote(id);
+    this.push(this.x, this.y, true);
+  }
+
+  activeEmote() {
+    return Date.now() < this.emoteUntil ? this.emote : '';
   }
 
   payload() {
@@ -183,6 +271,8 @@ class LiveRealtime {
       status: 'en_linea',
       x: this.x,
       y: this.y,
+      loadout: this.loadout,
+      emote: this.activeEmote(),
     };
   }
 
@@ -208,6 +298,8 @@ class LiveRealtime {
           id,
           name: meta.name || 'Invitado',
           emoji: meta.emoji || '🎯',
+          loadout: meta.loadout,
+          emote: meta.emote || '',
           status: meta.status || 'en_linea',
           x: Number(meta.x) || 0,
           y: Number(meta.y) || 0,
@@ -250,7 +342,7 @@ class LiveRealtime {
     handlers?.onMode?.(true);
   }
 
-  push(x, y) {
+  push(x, y, force = false) {
     this.x = x;
     this.y = y;
     if (this.fallback) {
@@ -259,12 +351,18 @@ class LiveRealtime {
     }
     if (!this.ready || !this.channel) return;
     const now = performance.now();
-    if (now - this.lastSent < 90) return;
+    if (!force && now - this.lastSent < 90) return;
     this.lastSent = now;
     this.channel.send({
       type: 'broadcast',
       event: 'pos',
-      payload: { id: this.profile.id, x, y },
+      payload: {
+        id: this.profile.id,
+        x,
+        y,
+        loadout: this.loadout,
+        emote: this.activeEmote(),
+      },
     });
     if (now - this.lastTrack > 2000) {
       this.lastTrack = now;
@@ -273,7 +371,7 @@ class LiveRealtime {
   }
 
   leave() {
-    this.fallback?.leave();
+    this.fallback?.close();
     this.fallback = null;
     this.ready = false;
     if (this.channel) {

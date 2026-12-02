@@ -15,11 +15,12 @@ function step(token, finder, size, dx, dy) {
 }
 
 export function attachPlayer(scene, { token, finder, tileSize }) {
-  const keys = scene.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
-  scene.input.keyboard.addCapture(['W', 'A', 'S', 'D', 'UP', 'DOWN', 'LEFT', 'RIGHT']);
+  const keys = scene.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT', false, false);
 
   const player = {
     token,
+    vx: 0,
+    vy: 0,
     path: null,
     request: 0,
     tileSize,
@@ -47,6 +48,16 @@ export function attachPlayer(scene, { token, finder, tileSize }) {
       return goal;
     },
     update(dt) {
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      const panelOpen = document.getElementById('panel') && !document.getElementById('panel').hidden;
+      if (typing || panelOpen) {
+        if (this.path) this.clearPath();
+        this.vx = 0;
+        this.vy = 0;
+        return;
+      }
+      const x0 = token.x;
+      const y0 = token.y;
       const left = keys.A.isDown || keys.LEFT.isDown;
       const right = keys.D.isDown || keys.RIGHT.isDown;
       const up = keys.W.isDown || keys.UP.isDown;
@@ -81,6 +92,8 @@ export function attachPlayer(scene, { token, finder, tileSize }) {
         }
       }
 
+      this.vx = token.x - x0;
+      this.vy = token.y - y0;
       token.setDepth(100 + token.y);
     },
   };
