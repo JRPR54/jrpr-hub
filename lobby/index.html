@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1A33" />
+  <title>JRPR Hub — Lobby</title>
+  <meta name="description" content="Prototipo del lobby caminable de JRPR. Contenido educativo, no asesoría financiera." />
+  <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="stage">
+    <header id="hud" hidden>
+      <div class="hud-top">
+        <div class="hud-brand">
+          <span class="wordmark" aria-label="JRPR"><span class="jr">JR</span><span class="pr">PR</span></span>
+          <span id="hud-room" class="hud-room">Lobby</span>
+        </div>
+        <div class="hud-actions">
+          <span id="hud-mode" class="pill">Modo demo</span>
+          <button id="hud-online" type="button" aria-expanded="false" aria-controls="hud-roster">1 en línea</button>
+          <button id="hud-exit" type="button">Salir</button>
+        </div>
+      </div>
+      <p id="hud-banner" class="hud-banner" hidden>Cifras de ejemplo. No son precios ni señales.</p>
+      <p id="hud-hint" class="hud-hint"></p>
+      <div id="hud-roster" class="roster" hidden></div>
+    </header>
+
+    <div id="play">
+      <div id="game" aria-label="Lobby de JRPR"></div>
+
+      <div id="login">
+        <div class="login-card">
+          <p class="eyebrow">Comunidad educativa</p>
+          <h1 class="wordmark wordmark-lg"><span class="jr">JR</span><span class="pr">PR</span> <span class="hub">Hub</span></h1>
+          <p class="lede">Entra al lobby, camina y pasa a la sala de trading. Aquí no hay precios reales ni señales.</p>
+
+          <form id="form-email">
+            <h2>Enlace mágico</h2>
+            <p class="help">Escribe tu correo y te enviamos un enlace. Ábrelo en este mismo dispositivo.</p>
+            <label for="email">Correo</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required />
+            <button class="btn btn-primary" type="submit">Enviar enlace</button>
+          </form>
+
+          <p id="login-divider" class="divider"><span>o</span></p>
+
+          <form id="form-demo">
+            <h2 id="demo-title">Modo demo</h2>
+            <p id="demo-help" class="help">Sin cuenta. Elige un apodo de hasta 20 caracteres y un avatar. Se guarda en este navegador.</p>
+            <label for="nickname">Apodo</label>
+            <input id="nickname" name="nickname" type="text" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Tu apodo" required />
+            <p class="label" id="avatar-label">Avatar</p>
+            <div id="emoji-grid" class="emoji-grid" role="radiogroup" aria-labelledby="avatar-label"></div>
+            <button class="btn btn-primary" type="submit">Entrar al lobby</button>
+          </form>
+
+          <p id="login-error" class="form-error" role="alert" hidden></p>
+          <p id="login-ok" class="form-ok" role="status" hidden></p>
+          <p id="login-mode" class="mode-note" hidden></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="legal">Contenido educativo, no asesoría financiera.</footer>
+  <noscript>Para entrar al lobby necesitas JavaScript.</noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
