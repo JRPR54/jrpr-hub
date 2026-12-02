@@ -409,13 +409,22 @@ body {
 
 .rank-row {
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   padding: 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--bg-card);
+  list-style: none;
+}
+
+.rank-row::marker {
+  content: none;
+}
+
+.rank-main {
+  min-width: 0;
 }
 
 .rank-place {
@@ -503,6 +512,32 @@ body {
 
 .card h3 {
   margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .rank-row {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "place avatar score"
+      "main main main";
+  }
+
+  .rank-place {
+    grid-area: place;
+  }
+
+  .rank-row > .avatar {
+    grid-area: avatar;
+  }
+
+  .rank-score {
+    grid-area: score;
+    justify-self: end;
+  }
+
+  .rank-main {
+    grid-area: main;
+  }
 }
 
 @media (min-width: 720px) {
