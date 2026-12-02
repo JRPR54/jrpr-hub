@@ -1,0 +1,173 @@
+{
+  "nota": "Catálogo fijo de Mi equipo. No guarda llaves ni tokens. Las credenciales las pone cada miembro y se cifran en el servidor.",
+  "roles": [
+    {
+      "id": "guiones",
+      "nombre": "Guiones",
+      "descripcion": "Borradores educativos en tu voz. No son señales ni recomendaciones de compra."
+    },
+    {
+      "id": "voz",
+      "nombre": "Voz IA",
+      "descripcion": "Locución en español de Puerto Rico. Las voces previstas son Karina y Víctor."
+    },
+    {
+      "id": "edicion",
+      "nombre": "Edición de video",
+      "descripcion": "Cortar y exportar en tu máquina. No hay editor en la nube en esta fase."
+    },
+    {
+      "id": "publicacion",
+      "nombre": "Publicación",
+      "descripcion": "Instagram, YouTube, TikTok, X y Facebook. Nada sale sin tu aprobación explícita."
+    },
+    {
+      "id": "automatizacion",
+      "nombre": "Automatización",
+      "descripcion": "Conecta flujos que tú ya tienes. No dispara nada hasta que apruebes el envío."
+    }
+  ],
+  "conectores": [
+    {
+      "id": "anthropic",
+      "rol": "guiones",
+      "nombre": "Llave de Anthropic",
+      "github": "https://github.com/anthropics/anthropic-sdk-typescript",
+      "riesgo": "medio",
+      "gratis": false,
+      "notaGratis": "Se cobra por uso. Ponle un límite de gasto en tu cuenta de Anthropic.",
+      "credencial": "Tu API key de Anthropic, con límite de gasto. No la de JRPR.",
+      "guardaSecreto": true,
+      "remoto": false,
+      "mcpUrl": null,
+      "esLlave": true,
+      "fase": null
+    },
+    {
+      "id": "claude-fetch",
+      "rol": "guiones",
+      "nombre": "Claude + Fetch",
+      "github": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+      "riesgo": "medio",
+      "gratis": false,
+      "notaGratis": "Fetch es de código abierto. La llamada a Claude se cobra en tu llave.",
+      "credencial": "Usa la llave de Anthropic de arriba. Fetch no pide otra llave.",
+      "guardaSecreto": false,
+      "remoto": false,
+      "mcpUrl": null,
+      "esLlave": false,
+      "fase": null
+    },
+    {
+      "id": "elevenlabs-hosted",
+      "rol": "voz",
+      "nombre": "ElevenLabs MCP alojado",
+      "github": "https://github.com/elevenlabs/elevenlabs-mcp",
+      "riesgo": "medio",
+      "gratis": false,
+      "notaGratis": "Hay créditos de prueba. Después se cobra. El repo local está archivado: el servidor vigente es el alojado.",
+      "credencial": "Token de tu cuenta de ElevenLabs. El servidor alojado también puede entrar por OAuth; si pegas un token, se cifra.",
+      "guardaSecreto": true,
+      "remoto": true,
+      "mcpUrl": "https://api.elevenlabs.io/v1/mcp",
+      "esLlave": false,
+      "fase": null,
+      "voces": ["Karina", "Víctor"],
+      "idioma": "es-PR"
+    },
+    {
+      "id": "azure-mcp",
+      "rol": "voz",
+      "nombre": "Azure MCP",
+      "github": "https://github.com/microsoft/mcp",
+      "riesgo": "medio",
+      "gratis": false,
+      "notaGratis": "Azure Speech tiene una capa gratis limitada. Luego se cobra.",
+      "credencial": "Llave del recurso de Speech y la región. Voces es-PR: Karina (es-PR-KarinaNeural) y Víctor (es-PR-VictorNeural).",
+      "guardaSecreto": true,
+      "remoto": false,
+      "mcpUrl": null,
+      "esLlave": false,
+      "fase": null,
+      "voces": ["Karina", "Víctor"],
+      "idioma": "es-PR"
+    },
+    {
+      "id": "postiz-mcp",
+      "rol": "publicacion",
+      "nombre": "Postiz MCP",
+      "github": "https://github.com/gitroomhq/postiz-app",
+      "riesgo": "alto",
+      "gratis": false,
+      "notaGratis": "El código se puede instalar gratis. Postiz Cloud y las apps de cada red se pagan o piden revisión.",
+      "credencial": "Token de tu organización en Postiz. Cubre Instagram, YouTube, TikTok, X y Facebook si esas cuentas están conectadas ahí.",
+      "guardaSecreto": true,
+      "remoto": true,
+      "mcpUrl": "https://mcp.postiz.com/mcp-oauth-dynamic",
+      "esLlave": false,
+      "fase": null,
+      "redes": ["Instagram", "YouTube", "TikTok", "X", "Facebook"]
+    },
+    {
+      "id": "x-mcp",
+      "rol": "publicacion",
+      "nombre": "X MCP oficial",
+      "github": "https://github.com/xdevplatform/xurl",
+      "riesgo": "alto",
+      "gratis": false,
+      "notaGratis": "La API de X suele ser de pago. Hace falta una app en el X Developer Console.",
+      "credencial": "Token OAuth de tu app de X (Client ID). El servidor oficial es https://api.x.com/mcp.",
+      "guardaSecreto": true,
+      "remoto": true,
+      "mcpUrl": "https://api.x.com/mcp",
+      "esLlave": false,
+      "fase": null,
+      "redes": ["X"]
+    },
+    {
+      "id": "zapier-mcp",
+      "rol": "automatizacion",
+      "nombre": "Zapier MCP",
+      "github": "https://github.com/zapier/mcp",
+      "riesgo": "alto",
+      "gratis": false,
+      "notaGratis": "El plan gratis de Zapier es limitado.",
+      "credencial": "Token de tu conexión en Zapier MCP.",
+      "guardaSecreto": true,
+      "remoto": true,
+      "mcpUrl": "https://mcp.zapier.com/api/v1/connect",
+      "esLlave": false,
+      "fase": null
+    },
+    {
+      "id": "n8n",
+      "rol": "automatizacion",
+      "nombre": "n8n",
+      "github": "https://github.com/n8n-io/n8n",
+      "riesgo": "alto",
+      "gratis": true,
+      "notaGratis": "Gratis si lo instalas tú. n8n Cloud se paga.",
+      "credencial": "API key de tu instancia de n8n. La URL es la tuya, no una pública de JRPR.",
+      "guardaSecreto": true,
+      "remoto": false,
+      "mcpUrl": null,
+      "esLlave": false,
+      "fase": null
+    },
+    {
+      "id": "ffmpeg-skill",
+      "rol": "edicion",
+      "nombre": "ffmpeg-skill",
+      "github": "https://github.com/FFmpeg/FFmpeg",
+      "riesgo": "bajo",
+      "gratis": true,
+      "notaGratis": "FFmpeg es gratis y corre en tu máquina.",
+      "credencial": "Ninguna. No se sube un token.",
+      "guardaSecreto": false,
+      "remoto": false,
+      "mcpUrl": null,
+      "esLlave": false,
+      "fase": "solo local / fase 2"
+    }
+  ]
+}

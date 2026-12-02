@@ -1,16 +1,11 @@
-# Configuración lista para Netlify (sitio estático sin proceso de build)
+# Listo para un despliegue futuro. Este archivo no publica el sitio.
+# No despliegues hasta tener las variables de Supabase en Netlify.
+# El plugin oficial de Next.js se instala en el build de Netlify.
 [build]
-  publish = "."
+  command = "npm run build"
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+[build.environment]
+  NODE_VERSION = "22"
 
-[[headers]]
-  for = "/data/*.json"
-  [headers.values]
-    Cache-Control = "public, max-age=60, must-revalidate"
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
