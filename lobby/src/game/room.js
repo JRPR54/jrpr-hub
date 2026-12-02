@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { isPhone, reducedMotion } from '../config.js';
-import { createToken, plaque } from './avatar.js';
+import { createCharacter, createToken, plaque } from './avatar.js';
 import { createFinder } from './path.js';
 import { attachPlayer } from './player.js';
 import { createRemotes } from './remotes.js';
@@ -100,9 +100,9 @@ export class RoomScene extends Phaser.Scene {
     const spot = this.arrival === 'trading' && spawnReturn ? spawnReturn : spawn;
     const startX = (spot.tx + 0.5) * this.tile;
     const startY = (spot.ty + 0.5) * this.tile;
-    const token = createToken(this, startX, startY, {
-      emoji: this.profile.emoji,
+    const token = createCharacter(this, startX, startY, {
       name: this.profile.nickname,
+      loadout: this.profile.loadout,
       local: true,
     });
     this.player = attachPlayer(this, { token, finder: this.finder, tileSize: this.tile });
@@ -132,8 +132,24 @@ export class RoomScene extends Phaser.Scene {
     this.applyZoom();
     this.scale.on('resize', this.applyZoom, this);
 
+    this.onLoadout = () => {
+      const loadout = this.hub?.snapshot().loadout;
+      if (!loadout) return;
+      this.player.token.setLoadout(loadout);
+      this.realtime.setLoadout?.(loadout);
+    };
+    this.onEmote = (event) => {
+      this.player.token.setEmote(event.detail);
+      this.realtime.setEmote?.(event.detail);
+    };
+    this.hub = this.registry.get('hub');
+    document.addEventListener('jrpr-loadout', this.onLoadout);
+    document.addEventListener('jrpr-emote', this.onEmote);
+
     this.events.once('shutdown', () => {
       this.scale.off('resize', this.applyZoom, this);
+      document.removeEventListener('jrpr-loadout', this.onLoadout);
+      document.removeEventListener('jrpr-emote', this.onEmote);
       this.leaveNet?.();
       this.leaveNet = null;
       this.remotes?.destroy();
@@ -201,7 +217,7 @@ export class RoomScene extends Phaser.Scene {
 
     if (this.sys.settings.key === 'trading') {
       plaque(this, this.map.widthInPixels / 2, 16, 'Trading Room', { size: 14 });
-      plaque(this, this.map.widthInPixels / 2, 48, 'Sala de ejemplo', { size: 11, color: '#C5D0E0' });
+      plaque(this, this.map.widthInPixels / 2, 40, 'Datos con 10 min de retraso', { size: 12, color: '#D4AF37' });
     }
 
 
@@ -301,6 +317,8 @@ export class RoomScene extends Phaser.Scene {
     if (!this.player || this.leaving) return;
     const dt = Math.min(0.05, delta / 1000);
     this.player.update(dt);
+    this.player.token.setMotion?.(this.player.vx, this.player.vy);
+    this.player.token.tick?.(dt);
     this.remotes.update(dt);
     this.realtime.push(this.player.token.x, this.player.token.y);
     this.updateCamera(dt);

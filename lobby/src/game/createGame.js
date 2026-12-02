@@ -46,6 +46,7 @@ export function createGame(parent, ctx) {
         game.registry.set('profile', ctx.profile);
         game.registry.set('realtime', ctx.realtime);
         game.registry.set('hud', ctx.hud);
+        game.registry.set('hub', ctx.hub);
       },
     },
   });

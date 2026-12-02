@@ -4,6 +4,16 @@ La casa web de **JRPR**, comunidad educativa de trading y finanzas personales en
 
 > **Aviso importante:** Contenido educativo, no asesoría financiera. Cero señales de compra o venta, cero promesas de ganancia y cero llaves secretas en el código.
 
+El lobby caminable y la fase 1 (personaje, plan, journal, escuela y gráfica) viven en `lobby/`. No se despliega solo.
+
+```bash
+cd lobby
+npm install
+npm run dev
+```
+
+Abre http://127.0.0.1:5173. Sin variables de entorno corre en modo demo. El detalle está en `lobby/README.md`.
+
 ---
 
 ## Qué incluye este sitio

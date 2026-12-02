@@ -392,3 +392,242 @@ input[type="text"] {
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.hud-apps {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0 12px 8px;
+  padding-left: calc(12px + env(safe-area-inset-left));
+  padding-right: calc(12px + env(safe-area-inset-right));
+}
+
+.hud-apps button {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(11, 26, 51, 0.65);
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.avatar-preview {
+  display: block;
+  width: 128px;
+  height: 160px;
+  margin: 0 auto 12px;
+  background: radial-gradient(circle at 50% 70%, rgba(212, 175, 55, 0.16), transparent 62%);
+}
+
+#panel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  padding: 12px;
+  background: rgba(4, 10, 20, 0.72);
+}
+
+.panel-card {
+  width: min(880px, 100%);
+  max-height: 100%;
+  margin: auto;
+  overflow: auto;
+  background: rgba(14, 28, 54, 0.98);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 16px 20px;
+}
+
+.panel-card.is-chart {
+  width: min(1080px, 100%);
+  height: min(820px, 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-card.is-chart #panel-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-head h2 { margin: 0; }
+
+.panel-head button,
+.btn-ghost {
+  width: auto;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 0 12px;
+  font-weight: 700;
+}
+
+.panel-legal {
+  margin: 8px 0 12px;
+  color: var(--gold);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+#panel-body a { color: var(--gold); }
+
+.stack-form label,
+.quiz label,
+#panel-body > label {
+  display: block;
+  margin: 0 0 10px;
+}
+
+.stack-form input,
+.stack-form select,
+.stack-form textarea,
+.quiz textarea,
+#panel-body select {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(147, 164, 190, 0.35);
+  background: var(--navy-deep);
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.choice {
+  width: auto;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 164, 190, 0.35);
+  background: var(--navy-deep);
+  padding: 0 12px;
+  font-weight: 650;
+}
+
+.choice.is-on {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.choice:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 8px 0;
+}
+
+.lesson {
+  max-height: 48vh;
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid rgba(147, 164, 190, 0.2);
+  border-radius: 12px;
+  background: rgba(7, 18, 38, 0.55);
+  margin-bottom: 12px;
+}
+
+.lesson h1, .lesson h2, .lesson h3 { margin: 1rem 0 0.4rem; }
+.lesson p, .lesson li { color: var(--text); }
+.lesson table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 8px 0; }
+.lesson th, .lesson td, #panel-body table th, #panel-body table td {
+  border-bottom: 1px solid rgba(147, 164, 190, 0.25);
+  text-align: left;
+  padding: 6px 4px;
+  vertical-align: top;
+}
+.lesson blockquote, .lesson pre {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--gold);
+  background: rgba(212, 175, 55, 0.06);
+  white-space: pre-wrap;
+}
+
+.quiz fieldset {
+  margin: 0 0 14px;
+  border: 1px solid rgba(147, 164, 190, 0.25);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.quiz legend { font-weight: 700; padding: 0 4px; }
+
+.tier-card, .trade-row {
+  border: 1px solid rgba(147, 164, 190, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.tier { display: block; color: var(--gold); font-size: 0.78rem; font-weight: 700; }
+.trade-row p, .mission-line { margin: 4px 0; color: var(--muted); }
+.form-note { color: var(--gold); font-weight: 650; }
+.form-note.is-bad { color: #ffb3bd; }
+
+.xp-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #071226;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.xp-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+}
+
+.delay-flag {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(200, 16, 46, 0.16);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.tv-host {
+  flex: 1;
+  min-height: 460px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #071226;
+}
+
+.tradingview-widget-container,
+.tradingview-widget-container__widget {
+  height: 100%;
+  width: 100%;
+}
+
+#panel-body table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 8px 0 12px; }
+
+@media (max-width: 700px) {
+  .hud-apps button { min-height: 44px; }
+  .panel-card { padding: 12px; }
+  .tv-host { min-height: 360px; }
+}

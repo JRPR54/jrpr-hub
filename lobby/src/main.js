@@ -1,16 +1,19 @@
 import './style.css';
-import { EMOJIS, getSupabase, supabaseEnv } from './config.js';
+import { getSupabase, supabaseEnv } from './config.js';
 import { cleanNickname, demoId, loadProfile, saveProfile } from './profile.js';
 import { mountHud } from './ui/hud.js';
 import { createRealtime } from './net/realtime.js';
 import { createGame } from './game/createGame.js';
+import { DEFAULT_LOADOUT } from './hub/catalog.js';
+import { paintPreview } from './hub/drawAvatar.js';
+import { openHub } from './hub/store.js';
+import { mountPanels } from './hub/ui.js';
 
 const login = document.getElementById('login');
 const emailForm = document.getElementById('form-email');
 const demoForm = document.getElementById('form-demo');
 const emailInput = document.getElementById('email');
 const nickInput = document.getElementById('nickname');
-const emojiGrid = document.getElementById('emoji-grid');
 const errorEl = document.getElementById('login-error');
 const okEl = document.getElementById('login-ok');
 const modeNote = document.getElementById('login-mode');
@@ -21,9 +24,10 @@ const divider = document.getElementById('login-divider');
 const configured = Boolean(supabaseEnv());
 const supabase = getSupabase();
 const hud = mountHud();
+const panels = mountPanels();
 let game = null;
 let realtime = null;
-let chosen = '🦈';
+let hub = null;
 let pendingUser = null;
 
 function showError(message) {
@@ -36,40 +40,26 @@ function showOk(message) {
   okEl.textContent = message || '';
 }
 
-function selectEmoji(emoji) {
-  chosen = emoji;
-  for (const button of emojiGrid.querySelectorAll('button')) {
-    const on = button.dataset.emoji === emoji;
-    button.setAttribute('aria-checked', on ? 'true' : 'false');
-  }
-}
-
-function buildEmojiPicker() {
-  emojiGrid.replaceChildren();
-  for (const emoji of EMOJIS) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'emoji-btn';
-    button.dataset.emoji = emoji;
-    button.textContent = emoji;
-    button.setAttribute('role', 'radio');
-    button.setAttribute('aria-label', `Avatar ${emoji}`);
-    button.setAttribute('aria-checked', emoji === chosen ? 'true' : 'false');
-    button.addEventListener('click', () => selectEmoji(emoji));
-    emojiGrid.append(button);
-  }
+function paintLogin() {
+  const canvas = document.getElementById('login-avatar');
+  if (!canvas) return;
+  paintPreview(canvas, loadProfile()?.loadout || DEFAULT_LOADOUT, 'down', 1);
 }
 
 function prefill(profile) {
   if (!profile) return;
   nickInput.value = profile.nickname;
-  if (EMOJIS.includes(profile.emoji)) selectEmoji(profile.emoji);
+  paintLogin();
 }
 
 async function enterLobby(profile) {
   showError('');
   showOk('');
+  profile.loadout = profile.loadout || DEFAULT_LOADOUT;
+  hub = await openHub(profile);
+  profile.loadout = hub.snapshot().loadout;
   saveProfile(profile);
+  panels.attach(hub);
   try {
     await document.fonts.load('600 16px Inter');
     await document.fonts.load('20px "Noto Color Emoji"');
@@ -80,7 +70,7 @@ async function enterLobby(profile) {
   login.hidden = true;
   hud.show();
   realtime = createRealtime(profile);
-  game = createGame(document.getElementById('game'), { profile, realtime, hud });
+  game = createGame(document.getElementById('game'), { profile, realtime, hud, hub });
 }
 
 function leaveLobby() {
@@ -90,11 +80,14 @@ function leaveLobby() {
   }
   realtime?.close();
   realtime = null;
+  panels.close();
+  hub = null;
   hud.hide();
+  paintLogin();
   login.hidden = false;
   pendingUser = null;
   demoTitle.textContent = 'Modo demo';
-  demoHelp.textContent = 'Sin cuenta. Elige un apodo de hasta 20 caracteres y un avatar. Se guarda en este navegador.';
+  demoHelp.textContent = 'Sin cuenta. Elige un apodo de hasta 20 caracteres. El personaje se guarda en este navegador y lo cambias adentro.';
   if (configured) {
     emailForm.hidden = false;
     divider.hidden = false;
@@ -108,26 +101,17 @@ function profileFromDemo() {
     nickInput.focus();
     return null;
   }
-  if (!EMOJIS.includes(chosen)) {
-    showError('Elige un avatar.');
-    return null;
-  }
-  if (pendingUser) {
-    return {
-      id: pendingUser.id,
-      nickname,
-      emoji: chosen,
-      mode: 'supabase',
-      email: pendingUser.email || '',
-    };
-  }
-  return {
-    id: demoId(),
+  const saved = loadProfile();
+  const base = {
     nickname,
-    emoji: chosen,
-    mode: 'demo',
+    emoji: saved?.emoji || '🎯',
+    loadout: saved?.loadout || DEFAULT_LOADOUT,
     email: '',
   };
+  if (pendingUser) {
+    return { ...base, id: pendingUser.id, mode: 'supabase', email: pendingUser.email || '' };
+  }
+  return { ...base, id: saved?.id || demoId(), mode: 'demo' };
 }
 
 function validEmail(value) {
@@ -146,7 +130,7 @@ function showProfileStep(user) {
   emailForm.hidden = true;
   divider.hidden = true;
   demoTitle.textContent = 'Tu ficha en el lobby';
-  demoHelp.textContent = 'Así te van a ver en la sala. El apodo admite hasta 20 caracteres.';
+  demoHelp.textContent = 'Así te van a ver en la sala. El apodo admite hasta 20 caracteres. La ropa se cambia en Personaje.';
   const saved = loadProfile();
   const fromEmail = cleanNickname(String(user.email || '').split('@')[0] || '');
   if (saved?.id === user.id) prefill(saved);
@@ -155,8 +139,16 @@ function showProfileStep(user) {
   showError('');
 }
 
-buildEmojiPicker();
+paintLogin();
 prefill(loadProfile());
+document.addEventListener('jrpr-loadout', () => {
+  if (!hub) return;
+  const saved = loadProfile();
+  if (!saved) return;
+  saved.loadout = hub.snapshot().loadout;
+  saveProfile(saved);
+  paintLogin();
+});
 
 if (!configured) {
   emailForm.hidden = true;

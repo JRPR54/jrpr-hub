@@ -1,4 +1,4 @@
-import { createToken } from './avatar.js';
+import { createCharacter } from './avatar.js';
 import { reducedMotion } from '../config.js';
 
 export function createRemotes(scene) {
@@ -12,15 +12,19 @@ export function createRemotes(scene) {
         alive.add(person.id);
         let item = items.get(person.id);
         if (!item) {
-          const token = createToken(scene, person.x, person.y, {
-            emoji: person.emoji || '🎯',
+          const token = createCharacter(scene, person.x, person.y, {
             name: person.name || 'Invitado',
+            loadout: person.loadout,
           });
           item = { token, x: person.x, y: person.y, moved: false };
           items.set(person.id, item);
-        } else if (!item.moved && Number.isFinite(person.x) && Number.isFinite(person.y)) {
-          item.x = person.x;
-          item.y = person.y;
+        } else {
+          if (person.loadout) item.token.setLoadout(person.loadout);
+          if (person.emote) item.token.setEmote(person.emote);
+          if (!item.moved && Number.isFinite(person.x) && Number.isFinite(person.y)) {
+            item.x = person.x;
+            item.y = person.y;
+          }
         }
       }
       for (const [id, item] of items) {
@@ -36,6 +40,8 @@ export function createRemotes(scene) {
       item.x = payload.x;
       item.y = payload.y;
       item.moved = true;
+      if (payload.loadout) item.token.setLoadout(payload.loadout);
+      if (payload.emote) item.token.setEmote(payload.emote);
     },
     update(dt) {
       const snap = reducedMotion();
@@ -50,6 +56,8 @@ export function createRemotes(scene) {
           item.token.x += dx * gain;
           item.token.y += dy * gain;
         }
+        item.token.setMotion?.(item.x - item.token.x, item.y - item.token.y);
+        item.token.tick?.(dt);
         item.token.setDepth(100 + item.token.y);
       }
     },
